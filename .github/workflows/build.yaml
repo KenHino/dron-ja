@@ -1,0 +1,42 @@
+name: typst-macos-manual
+
+on:
+  workflow_dispatch:  # 手動実行のみ
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Typst
+        uses: typst-community/setup-typst@v4
+        with:
+          typst-version: '>=0.14.0 <0.15.0'
+
+      - name: Install UDEV Gothic
+        run: |
+          brew install --cask font-udev-gothic
+
+      - name: Build Typst
+        run: typst compile main.typ main.pdf
+
+     #  - name: Upload PDF
+     #    uses: actions/upload-artifact@v4
+     #    with:
+     #      name: main.pdf
+     #      path: main.pdf
+     
+      # Release 作成または更新
+      - name: Create Release and Upload PDF
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: typst-build
+          name: "Latest Typst Build"
+          body: "Automatically built on macOS with Hiragino and UDEV Gothic."
+          files: main.pdf
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
