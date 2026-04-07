@@ -3,6 +3,9 @@ name: typst-macos-manual
 on:
   workflow_dispatch:  # 手動実行のみ
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-latest
